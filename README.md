@@ -175,8 +175,8 @@ Finds sync-conflict copies and iCloud placeholders.
 | --- | --- | --- |
 | `icloud` | `name N`, `name N.ext`, `.git 2`, `HEAD 2`, `archive.tar 3.gz` for any integer `N >= 2` | The name with ` N` removed from in front of the last extension. Reported even when that original is missing, including `.git/HEAD 2` with no `HEAD`. |
 | `icloud_placeholder` | `.video.mov.icloud` | `video.mov`. The file is not downloaded. Reported even when the original is absent. |
-| `dropbox` | `(conflicted copy ...)` | The name with the parenthetical removed. |
-| `syncthing` | `.sync-conflict-DATE-TIME-DEVICE` | The name with that infix removed. |
+| `dropbox` | `(conflicted copy ...)` | The name with the parenthetical removed. Reported even when that original is missing. |
+| `syncthing` | `.sync-conflict-DATE-TIME-DEVICE` | The name with that infix removed. Reported even when that original is missing. |
 
 The report has the conflict path, the original it shadows, whether the original exists, and both mtimes (unix seconds). The walk includes hidden names and `.git`, which is where `index 2` shows up. Exit 1 when any conflict is found.
 
@@ -514,7 +514,7 @@ Streaming versus a random-access tree. `show` writes each entry as soon as its d
 
 `.git` is left out of `diff` and out of the audit file compare. A linked worktree and its origin will never have the same `.git` shape. The skeleton check and `git fsck` cover that metadata instead. Audit also skips `node_modules`, `target`, and `.venv` so a dependency install does not look like source work. `diff` itself does not skip those. Pass `-I` if you want to.
 
-The iCloud `" 2"` pattern is only a finding when the reconstructed original exists. Dropbox, Syncthing, and `.icloud` placeholders are specific enough to report on their own.
+The iCloud `" N"` pattern (`N >= 2`) is a finding whether or not the reconstructed original exists, including `.git/HEAD 2` with no `HEAD`. Dropbox, Syncthing, and `.icloud` placeholders are reported the same way. `original_exists` records whether that original is on disk. The pattern also matches an ordinary name such as `Chapter 2.txt`, and that name is still reported.
 
 SQLite is opened `immutable=1`, as required. That does not take a lock and it does not see frames that exist only in a WAL. A database that has been checkpointed is complete. One mid-write can look a generation behind. `query_only` is set on top so a bug in this program cannot commit.
 
